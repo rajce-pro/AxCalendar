@@ -4,6 +4,7 @@ help:
   - " "
   - "<gradient:#FF0055:#FF0000><b>AxCalendar</b></gradient> <#DD0044>Help"
   - " <#DD0044>➤ <white>/axcalendar <#DDDDDD>| <#FFAAAA>Open calendar"
+  - " <#DD0044>➤ <white>/axcalendar claim [day] <#DDDDDD>| <#FFAAAA>Claim a present (default: today)"
   - " <#DD0044>➤ <white>/axcalendar reload <#DDDDDD>| <#FFAAAA>Reload plugin"
   - " <#DD0044>➤ <white>/axcalendar reset <player> <#DDDDDD>| <#FFAAAA>Reset calendar rewards"
   - " <#DD0044>➤ <white>/axcalendar debuginfo <#DDDDDD>| <#FFAAAA>Print out some useful information"
@@ -15,6 +16,7 @@ error:
   already-claimed: "&#FF3333You have already claimed this present!"
   too-many-ips: "&#FF3333Too many accounts on your IP have tried to claim this present!"
   requirements-fail: "&#FF3333You can't claim this present!"
+  invalid-day: "&#FF3333There is no present for day &f%day%&#FF3333!"
 
 reload:
   success: "&#33FF33Plugin successfully reloaded!"
@@ -40,7 +42,16 @@ commands:
   invalid-player: "&#FF0000The player &#BB0000%player% &#FF0000can not be found!"
   invalid-selector: "&#FF0000You can not use this selector in this command!"
 
+placeholders:
+  # %axcalendar_status% (today) or %axcalendar_status_<day>%
+  status:
+    claimed: "claimed"
+    claimable: "claimable"
+    locked: "locked"
+    missed: "missed"
+    invalid: ""
+
 update-notifier: "&#FF88AAThere is a new version of AxCalendar available! &#DDDDDD(&#FFFFFFcurrent: &#FF0000%current% &#DDDDDD| &#FFFFFFlatest: &#00FF00%latest%&#DDDDDD)"
 
 # do not edit
-version: 3
+version: 4

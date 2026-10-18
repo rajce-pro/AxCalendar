@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.UUID;
 
 public interface Database {
@@ -17,6 +18,8 @@ public interface Database {
     void claim(@NotNull Player player, Day day);
 
     boolean isClaimed(@NotNull Player player, Day day);
+
+    Set<Integer> getClaimedDays(@NotNull UUID uuid);
 
     int countIps(@NotNull Player player, Day day);
 

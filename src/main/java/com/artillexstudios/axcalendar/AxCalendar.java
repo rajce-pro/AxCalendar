@@ -22,6 +22,7 @@ import com.artillexstudios.axcalendar.database.impl.PostgreSQL;
 import com.artillexstudios.axcalendar.database.impl.SQLite;
 import com.artillexstudios.axcalendar.gui.GuiUpdater;
 import com.artillexstudios.axcalendar.gui.data.MenuManager;
+import com.artillexstudios.axcalendar.hooks.AxCalendarExpansion;
 import com.artillexstudios.axcalendar.hooks.PlaceholderAPIParser;
 import com.artillexstudios.axcalendar.hooks.Placeholders;
 import com.artillexstudios.axcalendar.libraries.Libraries;
@@ -94,6 +95,7 @@ public final class AxCalendar extends AxPlugin {
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             placeholderParser = new PlaceholderAPIParser();
+            new AxCalendarExpansion().register();
             Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#FF0055[AxCalendar] Hooked into PlaceholderAPI!"));
         } else {
             placeholderParser = new Placeholders() {};

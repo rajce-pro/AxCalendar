@@ -1,29 +1,23 @@
 package com.artillexstudios.axcalendar.gui.impl;
 
 import com.artillexstudios.axapi.scheduler.Scheduler;
-import com.artillexstudios.axapi.utils.ContainerUtils;
-import com.artillexstudios.axapi.utils.ItemBuilder;
 import com.artillexstudios.axapi.utils.StringUtils;
 import com.artillexstudios.axcalendar.AxCalendar;
 import com.artillexstudios.axcalendar.enums.ClaimStatus;
 import com.artillexstudios.axcalendar.gui.GuiFrame;
 import com.artillexstudios.axcalendar.gui.data.Day;
 import com.artillexstudios.axcalendar.gui.data.MenuManager;
-import com.artillexstudios.axcalendar.gui.data.Reward;
 import com.artillexstudios.axcalendar.utils.CalendarUtils;
+import com.artillexstudios.axcalendar.utils.ClaimUtils;
 import com.artillexstudios.axcalendar.utils.ItemBuilderUtil;
-import com.artillexstudios.axcalendar.utils.RequirementUtils;
 import com.artillexstudios.axcalendar.utils.SoundUtils;
 import com.artillexstudios.axcalendar.utils.TimeUtils;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -84,36 +78,7 @@ public class CalendarGui extends GuiFrame {
                     case CLAIMABLE -> {
                         GuiItem guiItem = new GuiItem(ItemBuilderUtil.parse(day.claimable().clone(), rp));
                         guiItem.setAction(event -> AxCalendar.getThreadedQueue().submit(() -> {
-                            if (getClaimStatus(day) != ClaimStatus.CLAIMABLE) return;
-                            int maxIP = CONFIG.getInt("max-accounts-per-ip", 3);
-                            if (maxIP != -1 && maxIP <= AxCalendar.getDatabase().countIps(player, day)) {
-                                MESSAGEUTILS.sendLang(player, "error.too-many-ips", rp);
-                                SoundUtils.playSound(player, CONFIG.getString("sounds.failed"));
-                                return;
-                            }
-
-                            if (!RequirementUtils.canClaim(player)) {
-                                MESSAGEUTILS.sendLang(player, "error.requirements-fail", rp);
-                                SoundUtils.playSound(player, CONFIG.getString("sounds.failed"));
-                                return;
-                            }
-
-                            AxCalendar.getDatabase().claim(player, day);
-                            Scheduler.get().run(scheduledTask -> {
-                                SoundUtils.playSound(player, CONFIG.getString("sounds.claimed"));
-                                for (Reward reward : day.rewards()) {
-                                    for (String command : reward.claimCommands()) {
-                                        command = command.replace("%player%", player.getName());
-                                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), AxCalendar.getPlaceholderParser().setPlaceholders(player, command));
-                                    }
-                                    for (Map<?, ?> map : reward.claimItems()) {
-                                        ItemStack it = ItemBuilder.create((Map<Object, Object>) map).get();
-                                        ContainerUtils.INSTANCE.addOrDrop(player.getInventory(), List.of(it), player.getLocation());
-                                    }
-                                    MESSAGEUTILS.sendFormatted(player, CONFIG.getString("prefix") + reward.message(), rp);
-                                }
-                            });
-                            open();
+                            if (ClaimUtils.claim(player, day, rp)) open();
                         }));
                         gui.setItem(day.slot(), guiItem);
                     }
@@ -158,12 +123,7 @@ public class CalendarGui extends GuiFrame {
     }
 
     public ClaimStatus getClaimStatus(Day day) {
-        if (AxCalendar.getDatabase().isClaimed(player, day)) return ClaimStatus.CLAIMED;
-        if (!CalendarUtils.isSameMonth()) return ClaimStatus.UNCLAIMABLE;
-        if (CalendarUtils.getDayOfMonth() == day.day()) return ClaimStatus.CLAIMABLE;
-        boolean lateClaiming = CONFIG.getBoolean("allow-late-claiming", true);
-        if (CalendarUtils.getDayOfMonth() > day.day()) return lateClaiming ? ClaimStatus.CLAIMABLE : ClaimStatus.EXPIRED;
-        return ClaimStatus.UNCLAIMABLE;
+        return ClaimUtils.getClaimStatus(player, day);
     }
 
     public static Set<CalendarGui> getOpenMenus() {

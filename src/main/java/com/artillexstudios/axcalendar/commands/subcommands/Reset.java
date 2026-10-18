@@ -1,6 +1,7 @@
 package com.artillexstudios.axcalendar.commands.subcommands;
 
 import com.artillexstudios.axcalendar.AxCalendar;
+import com.artillexstudios.axcalendar.utils.ClaimCache;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -18,7 +19,10 @@ public enum Reset {
             return;
         }
 
-        AxCalendar.getThreadedQueue().submit(() -> AxCalendar.getDatabase().reset(player));
+        AxCalendar.getThreadedQueue().submit(() -> {
+            AxCalendar.getDatabase().reset(player);
+            ClaimCache.invalidate(player.getUniqueId());
+        });
         MESSAGEUTILS.sendLang(sender, "reset.success", Map.of("%player%", player.getName()));
     }
 }

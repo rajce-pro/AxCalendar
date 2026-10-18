@@ -4,6 +4,7 @@ import com.artillexstudios.axcalendar.database.Database;
 import com.artillexstudios.axcalendar.gui.data.Day;
 import com.artillexstudios.axcalendar.utils.IpUtils;
 import org.apache.commons.dbutils.QueryRunner;
+import org.apache.commons.dbutils.handlers.ColumnListHandler;
 import org.apache.commons.dbutils.handlers.ScalarHandler;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -11,6 +12,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 public abstract class Base implements Database {
     private QueryRunner runner;
@@ -30,6 +34,10 @@ public abstract class Base implements Database {
 
     private final String IS_CLAIMED = """
             SELECT count(*) FROM axcalendar_data WHERE `uuid` = ? AND `day` = ? LIMIT 1
+    """;
+
+    private final String GET_CLAIMED_DAYS = """
+            SELECT `day` FROM axcalendar_data WHERE `uuid` = ?
     """;
 
     private final String COUNT_IP = """
@@ -78,6 +86,20 @@ public abstract class Base implements Database {
             ex.printStackTrace();
         }
         return false;
+    }
+
+    @Override
+    public Set<Integer> getClaimedDays(@NotNull UUID uuid) {
+        ColumnListHandler<Number> handler = new ColumnListHandler<>(1);
+        Set<Integer> days = new HashSet<>();
+        try (Connection conn = getConnection()) {
+            for (Number day : runner.query(conn, GET_CLAIMED_DAYS, handler, uuid.toString())) {
+                days.add(day.intValue());
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return days;
     }
 
     @Override

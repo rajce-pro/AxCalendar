@@ -2,6 +2,7 @@ package com.artillexstudios.axcalendar.commands;
 
 import com.artillexstudios.axapi.utils.StringUtils;
 import com.artillexstudios.axcalendar.AxCalendar;
+import com.artillexstudios.axcalendar.commands.subcommands.Claim;
 import com.artillexstudios.axcalendar.commands.subcommands.Open;
 import com.artillexstudios.axcalendar.commands.subcommands.Reload;
 import com.artillexstudios.axcalendar.commands.subcommands.Reset;
@@ -12,6 +13,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import revxrsal.commands.annotation.DefaultFor;
+import revxrsal.commands.annotation.Optional;
 import revxrsal.commands.annotation.Subcommand;
 import revxrsal.commands.bukkit.BukkitCommandHandler;
 import revxrsal.commands.bukkit.annotation.CommandPermission;
@@ -28,6 +30,11 @@ public class Commands implements OrphanCommand {
     @DefaultFor({"~", "~ open"})
     public void open(@NotNull Player sender) {
         Open.INSTANCE.execute(sender);
+    }
+
+    @Subcommand("claim")
+    public void claim(@NotNull Player sender, @Optional Integer day) {
+        Claim.INSTANCE.execute(sender, day);
     }
 
     @Subcommand("help")
