@@ -28,6 +28,7 @@ import static com.artillexstudios.axcalendar.AxCalendar.LANG;
 public class Commands implements OrphanCommand {
 
     @DefaultFor({"~", "~ open"})
+    @CommandPermission("axcalendar.use")
     public void open(@NotNull Player sender) {
         Open.INSTANCE.execute(sender);
     }

@@ -6,3 +6,8 @@ folia-supported: true
 
 softdepend:
   - PlaceholderAPI
+
+permissions:
+  axcalendar.use:
+    description: Allows opening the calendar menu (/axcalendar)
+    default: true
