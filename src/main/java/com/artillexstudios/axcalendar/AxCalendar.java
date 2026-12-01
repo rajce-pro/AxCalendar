@@ -27,6 +27,7 @@ import com.artillexstudios.axcalendar.hooks.PlaceholderAPIParser;
 import com.artillexstudios.axcalendar.hooks.Placeholders;
 import com.artillexstudios.axcalendar.libraries.Libraries;
 import com.artillexstudios.axcalendar.utils.CalendarUtils;
+import com.artillexstudios.axcalendar.utils.DailyPlaytime;
 import com.artillexstudios.axcalendar.utils.UpdateNotifier;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
@@ -92,6 +93,7 @@ public final class AxCalendar extends AxPlugin {
         }
 
         database.setup();
+        DailyPlaytime.init();
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             placeholderParser = new PlaceholderAPIParser();

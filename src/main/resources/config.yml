@@ -53,9 +53,11 @@ update-gui: 20
 # should the player need these to claim presents?
 # list of options:
 # [PLAYTIME] - the playtime statistic of the player (in minutes)
+# [DAILY-PLAYTIME] - how much the player played on the current day (in minutes, resets at midnight in the configured timezone)
 # [PERMISSION] - require a player to have a permission to claim presents
 # to enable remove the [] and add the one you need without the hashtag:
 #  - "[PLAYTIME] 30"
+#  - "[DAILY-PLAYTIME] 30"
 #  - "[PERMISSION] some.permission.here"
 claim-requirements: []
 
@@ -81,4 +83,4 @@ update-notifier:
   on-join: true
 
 # do not edit
-version: 6
+version: 7

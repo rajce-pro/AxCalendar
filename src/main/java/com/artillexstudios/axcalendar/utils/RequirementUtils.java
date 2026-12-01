@@ -24,6 +24,13 @@ public class RequirementUtils {
                     break;
                 }
 
+                case "[DAILY-PLAYTIME]": {
+                    if (DailyPlaytime.getMinutesToday(player) >= Integer.parseInt(ar[1])) {
+                        canClaim = true;
+                    }
+                    break;
+                }
+
                 case "[PERMISSION]": {
                     if (player.hasPermission(ar[1])) {
                         canClaim = true;
