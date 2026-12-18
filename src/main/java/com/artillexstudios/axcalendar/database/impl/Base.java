@@ -2,13 +2,16 @@ package com.artillexstudios.axcalendar.database.impl;
 
 import com.artillexstudios.axcalendar.database.Database;
 import com.artillexstudios.axcalendar.gui.data.Day;
+import com.artillexstudios.axcalendar.utils.DailyPlaytime;
 import com.artillexstudios.axcalendar.utils.IpUtils;
 import org.apache.commons.dbutils.QueryRunner;
+import org.apache.commons.dbutils.handlers.ArrayHandler;
 import org.apache.commons.dbutils.handlers.ColumnListHandler;
 import org.apache.commons.dbutils.handlers.ScalarHandler;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -26,6 +29,27 @@ public abstract class Base implements Database {
             	`ipv4` INT NOT NULL,
             	PRIMARY KEY (`uuid`,`day`)
             );
+    """;
+
+    private final String CREATE_PLAYTIME_TABLE = """
+            CREATE TABLE IF NOT EXISTS `axcalendar_playtime` (
+            	`uuid` VARCHAR(36) NOT NULL,
+            	`last_day` VARCHAR(10) NOT NULL,
+            	`baseline` BIGINT NOT NULL,
+            	PRIMARY KEY (`uuid`)
+            );
+    """;
+
+    private final String GET_PLAYTIME = """
+            SELECT `last_day`, `baseline` FROM axcalendar_playtime WHERE `uuid` = ? LIMIT 1
+    """;
+
+    private final String UPDATE_PLAYTIME = """
+            UPDATE axcalendar_playtime SET `last_day` = ?, `baseline` = ? WHERE `uuid` = ?
+    """;
+
+    private final String INSERT_PLAYTIME = """
+            INSERT INTO axcalendar_playtime (`uuid`, `last_day`, `baseline`) VALUES (?, ?, ?)
     """;
 
     private final String CLAIM = """
@@ -63,6 +87,7 @@ public abstract class Base implements Database {
 
         try (Connection conn = getConnection()) {
             runner.execute(conn, CREATE_TABLE);
+            runner.execute(conn, CREATE_PLAYTIME_TABLE);
         } catch (SQLException ex) {
             ex.printStackTrace();
         }
@@ -117,6 +142,30 @@ public abstract class Base implements Database {
     public void reset(@NotNull OfflinePlayer player) {
         try (Connection conn = getConnection()) {
             runner.execute(conn, DELETE_USER, player.getUniqueId().toString());
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    @Override
+    @Nullable
+    public DailyPlaytime.Entry getDailyPlaytime(@NotNull UUID uuid) {
+        try (Connection conn = getConnection()) {
+            Object[] row = runner.query(conn, GET_PLAYTIME, new ArrayHandler(), uuid.toString());
+            if (row == null || row.length < 2) return null;
+            return new DailyPlaytime.Entry(String.valueOf(row[0]), ((Number) row[1]).longValue());
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return null;
+    }
+
+    @Override
+    public void setDailyPlaytime(@NotNull UUID uuid, @NotNull DailyPlaytime.Entry entry) {
+        try (Connection conn = getConnection()) {
+            if (runner.update(conn, UPDATE_PLAYTIME, entry.date(), entry.baseline(), uuid.toString()) == 0) {
+                runner.update(conn, INSERT_PLAYTIME, uuid.toString(), entry.date(), entry.baseline());
+            }
         } catch (SQLException ex) {
             ex.printStackTrace();
         }
